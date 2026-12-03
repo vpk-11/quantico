@@ -6,6 +6,10 @@ produce byte-identical text.
 
 from __future__ import annotations
 
+from evaluate import z_crit
+
+PHASE35_K = 3  # trials scored by the end of Phase 3.5 (baseline, rf_h5, ridge_h10)
+
 
 def _fmt_ic_table(year_ic: dict[int, float]) -> list[str]:
     lines = ["| year | mean IC |", "|---|---|"]
@@ -51,8 +55,29 @@ def render(res: dict) -> str:
     cols = res["feature_cols"]
     L += ["| test year | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
     L += [f"| {y} | " + " | ".join(f"{c:+.6f}" for c in coef) + " |" for y, coef in ex["coefs"].items()]
+    L += [""] + _power_section(res)
     L.append("")
     return "\n".join(L)
+
+
+def _power_section(res: dict) -> list[str]:
+    """Minimum detectable mean IC, from the measured mean IC and its Newey-West t."""
+    sc, ex, alpha = res["score"], res["extras"], res["cfg"]["significance_alpha"]
+    se = sc.mean_ic / sc.nw_t
+    i5 = next(c for c in res["checks"] if c.id == "I5")
+    L = ["## Statistical power (why FAIL was likely by design)", "",
+         f"Daily IC standard deviation is {ex['ic_std']:.3f} over {ex['n_days']:,} test days. "
+         "Twenty names is a thin cross-section, so each day's IC is mostly noise.", "",
+         f"Implied standard error of mean IC = mean IC / NW t = {sc.mean_ic:.5f} / {sc.nw_t:.3f} = {se:.4f}.", "",
+         "| trials k | critical t | minimum detectable mean IC |", "|---|---|---|"]
+    for k in (1, PHASE35_K):
+        z = z_crit(alpha / k)
+        L.append(f"| {k} | {z:.3f} | {z * se:.4f} |")
+    L += ["", f"The measured mean IC of {sc.mean_ic:.4f} is below the detectable level, so this test cannot separate "
+          "a tiny real edge from noise. The verdict is \"no validated edge\", not \"no edge exists\".", "",
+          f"I5, planted-signal recovery: {i5.detail}. This shows the harness detects a strong signal. "
+          "It does not show the harness detects a weak one."]
+    return L
 
 
 def render_35(res: dict) -> str:

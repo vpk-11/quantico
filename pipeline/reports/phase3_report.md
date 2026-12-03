@@ -113,3 +113,18 @@ Daily IC distribution over 2509 days: std 0.32798
 | 2023 | +0.000108 | -0.000913 | +0.000595 | +0.000236 | -0.000763 | +0.001829 | -0.000611 |
 | 2024 | +0.000031 | -0.000854 | +0.000790 | -0.000039 | -0.000656 | +0.001889 | -0.000219 |
 | 2025 | +0.000043 | -0.000756 | +0.000419 | +0.000307 | -0.000627 | +0.001874 | +0.000023 |
+
+## Statistical power (why FAIL was likely by design)
+
+Daily IC standard deviation is 0.328 over 2,509 test days. Twenty names is a thin cross-section, so each day's IC is mostly noise.
+
+Implied standard error of mean IC = mean IC / NW t = 0.00619 / 0.526 = 0.0118.
+
+| trials k | critical t | minimum detectable mean IC |
+|---|---|---|
+| 1 | 1.960 | 0.0231 |
+| 3 | 2.394 | 0.0282 |
+
+The measured mean IC of 0.0062 is below the detectable level, so this test cannot separate a tiny real edge from noise. The verdict is "no validated edge", not "no edge exists".
+
+I5, planted-signal recovery: mean IC 0.4932 (need > 0.3), gates failed: none. This shows the harness detects a strong signal. It does not show the harness detects a weak one.
