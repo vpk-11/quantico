@@ -43,6 +43,22 @@ forward under that label anyway: this project's subject is the pipeline, not the
 FAIL does not block later phases. Escalation candidates (random forest, 10-day horizon) were
 tried and neither qualified under the pre-registered adoption rule either.
 
+The test was underpowered by design. With 20 names the daily IC is noisy, and the minimum
+detectable mean IC is about 0.023 at k=1 (about 0.028 at k=3), well above the measured 0.006. So
+the verdict means "no validated edge", not "no edge exists": see "Statistical power" in
+`pipeline/reports/phase3_report.md`.
+
+The 5-day target also mixes horizons with 21 to 252 day momentum features that have no skip
+month. At 5 days short-term reversal tends to dominate, and the per-fold ridge coefficients show
+the features partly offsetting (`mean_rev_z` and `mom_63` negative, `mom_126` positive; `mom_21`
+alone has mean IC -0.0045).
+
+Next trials (not run). Each would be a new counted trial and raise k:
+- (a) One signal matched to its horizon: 12-1 momentum with a 21-day target, or 1-week reversal
+  with a 5-day target.
+- (b) A larger universe, only with point-in-time index membership, so survivorship bias does not
+  grow with it.
+
 The paper loop's replay window (2026-01-02 to 2026-10-12) shows NAV $25.0M to
 $30,129,988 (return 20.52%), Sharpe 1.25, max drawdown 9.92%. These figures are descriptive, not
 evidence of skill: they measure execution cost drag and selection behaviour on a signal with no
